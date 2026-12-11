@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antalya ve Muğla Haritası</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>html,body,#harita{height:100%;margin:0}</style>
+</head>
+<body>
+<div id="harita"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+var harita = L.map('harita').fitBounds([[35.8, 27.2], [37.7, 32.7]]);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıda bulunanları'
+}).addTo(harita);
+
+var iller = { 'Antalya': '#d4a017', 'Muğla': '#1f77b4' };
+var grup = L.featureGroup().addTo(harita);
+Object.keys(iller).forEach(function (il) {
+  fetch('https://nominatim.openstreetmap.org/search?format=geojson&polygon_geojson=1&polygon_threshold=0.003&limit=1&country=Turkey&state=' + encodeURIComponent(il))
+    .then(function (r) { return r.json(); })
+    .then(function (veri) {
+      L.geoJSON(veri, { style: { color: iller[il], weight: 2, fillOpacity: 0.08 } })
+        .bindTooltip(il, { sticky: true })
+        .addTo(grup);
+      harita.fitBounds(grup.getBounds());
+    });
+});
+</script>
+</body>
+</html>
